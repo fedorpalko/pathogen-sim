@@ -5,12 +5,12 @@ class Pathogen:
         self.name = name
         self.infection_rate = infection_rate
         self.mortality_rate = mortality_rate
-        self.strength_coefficient = strength
+        self.strength = strength
 
     def infect(self, host):
         events = ["infected", "not infected"]
         res = random.choices(events, weights=[self.infection_rate, 1 - self.infection_rate])[0]
         if res == "infected":
-            host.health -= self.strength_coefficient
+            host.health -= self.strength
         return res
 
