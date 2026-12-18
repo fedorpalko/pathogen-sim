@@ -37,4 +37,3 @@ class Pathogen:
                     else:
                         host.recover()
         print(f"Simulation for {self.name} ended after {days} days.\nDeath rate: {len(dead_hosts) / len(hosts) * 100:.2f}%\nRemaining patients alive: {len(hosts) - len(dead_hosts)}.")
-
