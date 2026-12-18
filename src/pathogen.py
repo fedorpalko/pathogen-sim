@@ -26,7 +26,7 @@ class Pathogen:
     def release(self, hosts, days):
         patient_alpha = random.randint(0, len(hosts) - 1)
         hosts[patient_alpha].state = "E"
-        
+        print(f"Starting simulation for {self.name} for {days} days at a sample of {len(hosts)} possible hosts...\nSeeded patient zero at index {patient_alpha}...")
         for d in range(days):
             x = 1 - (1-self.mortality_rate) ** (1 / (self.infectious_period))
             dead_hosts = [h for h in hosts if h.state == "D"]
