@@ -16,6 +16,4 @@ class Host:
         if res == "not recovered":
             self.health -= 10
 
-    def die(self):
-        if self.health <= 0:
-            self.state = "D"
+        return res

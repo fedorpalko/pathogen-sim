@@ -4,7 +4,7 @@ import random
 import time
 
 def main():
-    p = Pathogen("Virus", 0.5, 0.1, 20)
+    p = Pathogen("Virus", 0.5, 0.1, 20, 7)
     days = 10
     hosts = []
     for i in range(1000):
@@ -15,7 +15,7 @@ def main():
     hosts[patient_alpha].state = "I"
 
     for d in range(days):
-        daily = 1 - (1-p.mortality_rate) ** (1 / (d+1))
+        daily = 1 - (1-p.mortality_rate) ** (1 / (p.infectious_period))
         infected_hosts = [h for h in hosts if h.state == "I"]
         susceptible_hosts = [h for h in hosts if h.state == "S"]
         recovered_hosts = [h for h in hosts if h.state == "R"]
@@ -27,11 +27,11 @@ def main():
                 if result == "infected":
                     host.state = "I"
             if host.state == "I":
-                host.recover()
-            if host.state == "I":
-                host.die()
-            if random.random() < daily:
-                host.state = "D"
+                if random.random() < daily or host.health <= 0:
+                    host.state = "D"
+                else:
+                    host.recover()
+            
 
         time.sleep(1)
 
