@@ -1,19 +1,15 @@
 import random
 
 class Host:
-    def __init__(self, species, health, state, immune_strength):
+    def __init__(self, species, state, age, exposed_days):
         self.species = species
-        self.health = health    
         self.state = state
-        self.immune_strength = immune_strength
+        self.age = age
+        self.exposed_days = exposed_days
 
     def recover(self):
         options = ["recovered", "not recovered"]
-        res = random.choices(options, weights=[self.immune_strength, 1 - self.immune_strength])[0]
+        res = random.choices(options, weights=[self.age / 100, 1 - self.age / 100])[0]
         if res == "recovered":
             self.state = "R"
-            self.health += 10
-        if res == "not recovered":
-            self.health -= 10
-
         return res

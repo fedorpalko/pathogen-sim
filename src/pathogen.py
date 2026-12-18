@@ -2,37 +2,41 @@ import random
 import time
 
 class Pathogen:
-    def __init__(self, name, infection_rate, mortality_rate, strength, infectious_period):
+    def __init__(self, name, infection_rate, mortality_rate, strength, infectious_period, incubation_period):
         self.name = name
         self.infection_rate = infection_rate
         self.mortality_rate = mortality_rate
         self.strength = strength
         self.infectious_period = infectious_period
+        self.incubation_period = incubation_period
 
     def infect(self, host):
         events = ["infected", "not infected"]
         res = random.choices(events, weights=[self.infection_rate, 1 - self.infection_rate])[0]
-        if res == "infected":
-            host.health -= self.strength
         return res
     
     def release(self, hosts, days):
         patient_alpha = random.randint(0, len(hosts) - 1)
-        hosts[patient_alpha].state = "I"
+        hosts[patient_alpha].state = "E"
         
         for d in range(days):
-            daily = 1 - (1-self.mortality_rate) ** (1 / (self.infectious_period))
-            infected_hosts = [h for h in hosts if h.state == "I"]
-            susceptible_hosts = [h for h in hosts if h.state == "S"]
-            recovered_hosts = [h for h in hosts if h.state == "R"]
+            x = 1 - (1-self.mortality_rate) ** (1 / (self.infectious_period))
             dead_hosts = [h for h in hosts if h.state == "D"]
             for host in hosts:
+                daily = x * (host.age / 8)
                 if host.state == "S":
                     result = self.infect(host)
                     if result == "infected":
-                        host.state = "I"
-                if host.state == "I":    
-                    if random.random() < daily or host.health <= 0:
+                        host.state = "E"
+                        host.exposed_days += 1
+                if host.state == "E":
+                    if host.exposed_days > self.incubation_period:
+                        host.state = "I"    
+                        host.exposed_days = 0
+                    else:
+                        host.exposed_days += 1
+                if host.state == "I":
+                    if random.random() < daily:
                         host.state = "D"
                     else:
                         host.recover()
