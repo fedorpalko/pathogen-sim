@@ -1,5 +1,12 @@
 import random
 import time
+import sys
+
+def progress_bar(done, total, width=40):
+    filled = int(width * done / total)
+    bar = "#" * filled + "-" * (width - filled)
+    sys.stdout.write(f"\rDay {done}/{total} [{bar}] {done / total * 100:5.1f}%")
+    sys.stdout.flush()
 
 class Pathogen:
     def __init__(self, name, infection_rate, mortality_rate, strength, infectious_period, incubation_period):
@@ -40,4 +47,6 @@ class Pathogen:
                         host.state = "D"
                     else:
                         host.recover()
+            progress_bar(d + 1, days)
+        print()
         print(f"Simulation for {self.name} ended after {days} days.\nDeath rate: {len(dead_hosts) / len(hosts) * 100:.2f}%\nRemaining patients alive: {len(hosts) - len(dead_hosts)}.")
