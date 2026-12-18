@@ -8,7 +8,6 @@ class Pathogen:
         self.strength_coefficient = strength
 
     def infect(self, host, strength):
-        base = 20
         events = ["infected", "not infected"]
         res = random.choices(events, weights=[self.infection_rate, 1 - self.infection_rate])[0]
         if res == "infected":
