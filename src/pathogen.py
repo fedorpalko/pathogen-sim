@@ -1,6 +1,7 @@
 import random
 import time
 import sys
+from vaccine import Vaccine
 
 # this was written by Claude
 def progress_bar(done, total, width=40):
@@ -23,18 +24,20 @@ class Pathogen:
         res = random.choices(events, weights=[self.infection_rate, 1 - self.infection_rate])[0]
         return res
     
-    def release(self, hosts, days):
+    def release(self, hosts, days, vaccine):
         patient_alpha = random.randint(0, len(hosts) - 1)
         hosts[patient_alpha].state = "E"
         print(f"Starting simulation for {self.name} for {days} days at a sample of {len(hosts)} possible hosts...\nSeeded patient zero at index {patient_alpha}...")
+        vaccine.start_development()
         for d in range(days):
+            vaccine.develop_one_day()  # development runs alongside the outbreak
             x = 1 - (1-self.mortality_rate) ** (1 / (self.infectious_period))
             dead_hosts = [h for h in hosts if h.state == "D"]
             for host in hosts:
                 daily = x * (host.age / 8)
                 if host.state == "S":
-                    result = self.infect(host)
-                    if result == "infected":
+                    vaccine.vaccinate(host)  # no-op until the vaccine is ready
+                    if host.state == "S" and self.infect(host) == "infected":
                         host.state = "E"
                         host.exposed_days += 1
                 if host.state == "E":
