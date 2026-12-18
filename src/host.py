@@ -9,7 +9,7 @@ class Host:
 
     def recover(self):
         options = ["recovered", "not recovered"]
-        res = random.choices(options, weights=[100 / self.age, 1 - 100 / self.age])[0]
+        res = random.choices(options, weights=[self.age / 100, 1 - self.age / 100])[0]
         if res == "recovered":
             self.state = "R"
         return res
