@@ -2,6 +2,7 @@ import random
 import time
 import sys
 
+# this was written by Claude
 def progress_bar(done, total, width=40):
     filled = int(width * done / total)
     bar = "#" * filled + "-" * (width - filled)
