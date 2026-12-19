@@ -9,7 +9,7 @@ def main():
     ebola = Pathogen("Ebola", 0.3, 0.5, 0.8, 14, 7, 0.2)
 
     p = ebola  # swap this to simulate a different pathogen
-    v = Vaccine("Vaccine φ", p, 75, doses_per_day=2000)
+    v = Vaccine("Vaccine φ", p)
     hosts = []
     for i in range(100000):
         h = Host("Human", "S", random.randint(0, 100), 0)

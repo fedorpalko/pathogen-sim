@@ -3,34 +3,44 @@ import random
 from host import Host
 
 class Vaccine:
-    def __init__(self, name, target_pathogen, dev_time, doses_per_day):
+    def __init__(self, name, target_pathogen):
         self.name = name
         self.target_pathogen = target_pathogen
-        resistance = target_pathogen.resistance
-        # Resistance (0-1) stretches development time: up to 2x at resistance 1
-        self.dev_time = math.ceil(dev_time * (1 + resistance))
+        p = target_pathogen
+        # Research starts only once the outbreak is noticed: detection lag grows with how long
+        # the pathogen stays silent (incubation) and how slowly it spreads (lower infection rate)
+        self.start_delay = round(2 * p.incubation_period + 10 * (1 - p.infection_rate))
+        # Stronger and more resistant pathogens take longer to develop a vaccine for (up to 2x)
+        self.dev_time = math.ceil((60 + 40 * p.strength) * (1 + p.resistance))
+        # Efficacy rises with development time (diminishing returns), then resistance scales it down
+        self.efficacy = (1 - math.exp(-self.dev_time / 50)) * (1 - p.resistance)
+        self.days_elapsed = 0
         self.days_developed = 0
-        self.doses_per_day = doses_per_day
+        self.doses_per_day = 0  # set once the population is known
         self.stockpile = 0
-        # Efficacy rises with the planned development time (diminishing returns toward 100%),
-        # then is scaled down by resistance: 0 -> full efficacy, 1 -> no protection
-        self.efficacy = (1 - math.exp(-dev_time / 50)) * (1 - resistance)
 
     @property
     def is_ready(self):
         return self.days_developed >= self.dev_time
 
-    def start_development(self):
-        print(f"Developing vaccine {self.name} for {self.target_pathogen.name} ({self.dev_time} days)...")
+    def start_development(self, population):
+        # Production capacity scales with the population: 0.5% of it per day once approved
+        self.doses_per_day = max(1, round(population * 0.005))
+        print(f"Vaccine {self.name} for {self.target_pathogen.name}: research starts day {self.start_delay}, "
+              f"takes {self.dev_time} days, then {self.doses_per_day} doses/day.")
 
     def develop_one_day(self):
-        """Advance one day: develop until ready, then add a day's production to the stockpile."""
+        """Advance one day: wait for research to start, develop until ready, then stockpile doses."""
+        self.days_elapsed += 1
+        if self.days_elapsed <= self.start_delay:
+            return
         if self.is_ready:
             self.stockpile += self.doses_per_day
             return
         self.days_developed += 1
         if self.is_ready:
-            print(f"\nVaccine {self.name} for {self.target_pathogen.name} developed with efficacy {self.efficacy * 100:.2f}%, supply {self.doses_per_day} doses/day.")
+            print(f"\nVaccine {self.name} for {self.target_pathogen.name} developed on day {self.days_elapsed} "
+                  f"with efficacy {self.efficacy * 100:.2f}%, supply {self.doses_per_day} doses/day.")
 
     def vaccinate(self, host):
         """Give a dose to a susceptible host if one is in stock. Returns True if a dose was used."""
