@@ -11,14 +11,17 @@ def progress_bar(done, total, width=40):
     sys.stdout.flush()
 
 class Pathogen:
-    def __init__(self, name, infection_rate, mortality_rate, strength, infectious_period, incubation_period):
+    def __init__(self, name, infection_rate, mortality_rate, strength, infectious_period, incubation_period, resistance):
         self.name = name
         self.infection_rate = infection_rate
         self.mortality_rate = mortality_rate
         self.strength = strength
         self.infectious_period = infectious_period
         self.incubation_period = incubation_period
-
+        if not 0 <= resistance <= 1:
+            raise ValueError("resistance must be between 0 and 1")
+        self.resistance = resistance  # 0 = easy to vaccinate against, 1 = fully resistant
+        
     def infect(self, host):
         events = ["infected", "not infected"]
         res = random.choices(events, weights=[self.infection_rate, 1 - self.infection_rate])[0]

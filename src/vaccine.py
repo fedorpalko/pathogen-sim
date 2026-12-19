@@ -6,12 +6,15 @@ class Vaccine:
     def __init__(self, name, target_pathogen, dev_time, doses_per_day):
         self.name = name
         self.target_pathogen = target_pathogen
-        self.dev_time = dev_time
+        resistance = target_pathogen.resistance
+        # Resistance (0-1) stretches development time: up to 2x at resistance 1
+        self.dev_time = math.ceil(dev_time * (1 + resistance))
         self.days_developed = 0
         self.doses_per_day = doses_per_day
         self.stockpile = 0
-        # Efficacy rises with development time, with diminishing returns toward 100%
-        self.efficacy = 1 - math.exp(-dev_time / 50)
+        # Efficacy rises with the planned development time (diminishing returns toward 100%),
+        # then is scaled down by resistance: 0 -> full efficacy, 1 -> no protection
+        self.efficacy = (1 - math.exp(-dev_time / 50)) * (1 - resistance)
 
     @property
     def is_ready(self):
