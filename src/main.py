@@ -6,10 +6,10 @@ import random
 def main():
     # Pathogen(name, infection_rate, mortality_rate, strength, infectious_period, incubation_period)
     # Values are rough, simulation-friendly approximations, not epidemiological data.
-    ebola = Pathogen("Ebola", 0.3, 0.5, 0.8, 14, 7, 0.2)
+    ebola = Pathogen("Ebola", 0.3, 0.5, 0.8, 14, 7, 0.9)
 
     p = ebola  # swap this to simulate a different pathogen
-    v = Vaccine("Vaccine φ", p)
+    v = Vaccine("φ", p)
     hosts = []
     for i in range(100000):
         h = Host("Human", "S", random.randint(0, 100), 0)
