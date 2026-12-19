@@ -3,13 +3,15 @@ import random
 from host import Host
 
 class Vaccine:
-    def __init__(self, name, target_pathogen, dev_time):
+    def __init__(self, name, target_pathogen, dev_time, doses_per_day):
         self.name = name
         self.target_pathogen = target_pathogen
         self.dev_time = dev_time
         self.days_developed = 0
-        # Efficiency rises with development time, with diminishing returns toward 100%
-        self.efficiency = 1 - math.exp(-dev_time / 50)
+        self.doses_per_day = doses_per_day
+        self.stockpile = 0
+        # Efficacy rises with development time, with diminishing returns toward 100%
+        self.efficacy = 1 - math.exp(-dev_time / 50)
 
     @property
     def is_ready(self):
@@ -19,15 +21,19 @@ class Vaccine:
         print(f"Developing vaccine {self.name} for {self.target_pathogen.name} ({self.dev_time} days)...")
 
     def develop_one_day(self):
-        """Advance development by one day; no-op once the vaccine is ready."""
+        """Advance one day: develop until ready, then add a day's production to the stockpile."""
         if self.is_ready:
+            self.stockpile += self.doses_per_day
             return
         self.days_developed += 1
         if self.is_ready:
-            print(f"\nVaccine {self.name} for {self.target_pathogen.name} developed with efficiency {self.efficiency * 100:.2f}%.")
+            print(f"\nVaccine {self.name} for {self.target_pathogen.name} developed with efficacy {self.efficacy * 100:.2f}%, supply {self.doses_per_day} doses/day.")
 
     def vaccinate(self, host):
-        if self.is_ready and host.state == "S":
-            result = random.choices(["vaccinated", "not vaccinated"], weights=[self.efficiency, 1 - self.efficiency])[0]
-            if result == "vaccinated":
-                host.state = "R"
+        """Give a dose to a susceptible host if one is in stock. Returns True if a dose was used."""
+        if not (self.is_ready and host.state == "S" and self.stockpile > 0):
+            return False
+        self.stockpile -= 1
+        if random.random() < self.efficacy:
+            host.state = "R"
+        return True

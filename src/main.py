@@ -20,7 +20,7 @@ def main():
     common_cold = Pathogen("Common Cold", 0.5, 0.0001, 0.2, 7, 2)
 
     p = black_plague  # swap this to simulate a different pathogen
-    v = Vaccine("Vaccine φ", p, 75)
+    v = Vaccine("Vaccine φ", p, 75, doses_per_day=2000)
     hosts = []
     for i in range(100000):
         h = Host("Human", "S", random.randint(0, 100), 0)
